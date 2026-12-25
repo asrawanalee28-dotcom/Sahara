@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<!-- saved from url=(0022)http://localhost:8765/ -->
+<html lang="th"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Number Guessing Game — Number Mystery Challenge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+  <link href="./Smart Number Guessing Game — Number Mystery Challenge_files/css2" rel="stylesheet">
+  <link rel="stylesheet" href="./Smart Number Guessing Game — Number Mystery Challenge_files/style.css">
+</head>
+<body>
+  <!-- Ambient Mystery Background -->
+  <div class="mystery-bg" aria-hidden="true">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+    <div class="bg-grid"></div>
+    <div class="floating-symbols">
+      <span class="float-sym s1">÷ 3</span>
+      <span class="float-sym s2">mod 105</span>
+      <span class="float-sym s3">?</span>
+      <span class="float-sym s4">÷ 5</span>
+      <span class="float-sym s5">CRT</span>
+      <span class="float-sym s6">÷ 7</span>
+    </div>
+  </div>
+
+  <!-- Celebration Confetti Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true" width="1272" height="668"></canvas>
+
+  <div class="app-shell">
+    <!-- Game HUD Header -->
+    <header class="game-hud">
+      <div class="hud-brand" id="hud-home-trigger" role="button" tabindex="0" title="กลับหน้าแรก">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+            <path d="M9.5 9.2a1.7 1.7 0 0 1 3.2.8c0 1.2-1.7 1.5-1.7 2.5"></path>
+            <circle cx="11" cy="14.6" r="0.4" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-kicker">NUMBER MYSTERY CHALLENGE</span>
+          <h1>Smart Number Guessing Game</h1>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill rank-pill" id="btn-open-badges" role="button" tabindex="0" title="ดูระดับนักสืบและเหรียญรางวัล">
+          <span class="stat-icon" id="hud-rank-icon" aria-hidden="true">🔍</span>
+          <div class="stat-info">
+            <span class="stat-label">ระดับนักสืบ</span>
+            <strong class="stat-value" id="hud-rank-name">นักสืบไขปริศนา</strong>
+          </div>
+        </div>
+
+        <div class="stat-pill">
+          <span class="stat-icon" aria-hidden="true">⭐</span>
+          <div class="stat-info">
+            <span class="stat-label">คะแนนสะสม</span>
+            <strong class="stat-value" id="hud-score">100</strong>
+          </div>
+        </div>
+
+        <div class="stat-pill">
+          <span class="stat-icon" aria-hidden="true">🎯</span>
+          <div class="stat-info">
+            <span class="stat-label">ภารกิจสำเร็จ</span>
+            <strong class="stat-value" id="hud-missions">1</strong>
+          </div>
+        </div>
+
+        <div class="hud-controls">
+          <button id="btn-open-guide" type="button" class="icon-btn" title="คำแนะนำสำหรับผู้เล่นใหม่" aria-label="คำแนะนำสำหรับผู้เล่นใหม่">
+            <span>?</span>
+          </button>
+          <button id="btn-toggle-sound" type="button" class="icon-btn is-sound-on" title="เปิด/ปิดเสียงประกอบ" aria-label="เปิดหรือปิดเสียงประกอบ" aria-pressed="true">
+            <svg id="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden="">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mission Phase Stepper -->
+    <nav class="mission-stepper" aria-label="ขั้นตอนภารกิจ">
+      <div class="stepper-node is-done" data-step="start">
+        <span class="node-dot">1</span>
+        <span class="node-text">หน้าแรก</span>
+      </div>
+      <div class="stepper-track"></div>
+      <div class="stepper-node is-active" data-step="briefing">
+        <span class="node-dot">2</span>
+        <span class="node-text">เริ่มภารกิจ</span>
+      </div>
+      <div class="stepper-track"></div>
+      <div class="stepper-node" data-step="input">
+        <span class="node-dot">3</span>
+        <span class="node-text">กรอกคำใบ้</span>
+      </div>
+      <div class="stepper-track"></div>
+      <div class="stepper-node" data-step="result">
+        <span class="node-dot">4</span>
+        <span class="node-text">ไขปริศนา</span>
+      </div>
+    </nav>
+
+    <main class="stage-container">
+      <!-- SCREEN 1: HOME / TITLE SCREEN -->
+      <section id="screen-start" class="game-screen glass-card" aria-labelledby="home-title" hidden="">
+        <div class="home-layout">
+          <div class="home-copy">
+            <div class="mystery-tag">
+              <span class="pulse-dot"></span>
+              <span>ภารกิจไขปริศนาตัวเลขลับ 1–100</span>
+            </div>
+            <h2 id="home-title" class="home-title">
+              Smart Number<br>
+              <span class="glow-text">Guessing Game</span>
+            </h2>
+            <p class="home-subtitle">
+              ร่วมภารกิจ <strong>Number Mystery Challenge</strong>! คิดตัวเลขลับไว้ในใจ
+              แล้วส่งเพียง <strong>“รหัสเศษจากการหาร”</strong> ให้ระบบถอดรหัสด้วยพลังแห่ง
+              <em>ทฤษฎีบทเศษเหลือของจีน (CRT)</em> เพื่อสะสมคะแนนและเลื่อนระดับนักสืบ
+            </p>
+
+            <div class="home-highlights">
+              <div class="highlight-chip">🔐 ไม่ต้องกรอกเลขที่คิด</div>
+              <div class="highlight-chip">🧮 ถอดรหัสด้วย CRT</div>
+              <div class="highlight-chip">🏆 สะสมแต้ม &amp; เหรียญรางวัล</div>
+            </div>
+
+            <div class="home-cta">
+              <button id="btn-start" type="button" class="btn btn-start-hero">
+                <span class="btn-sparkle" aria-hidden="true">✦</span>
+                <span>START GAME</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path>
+                </svg>
+              </button>
+              <button id="btn-home-guide" type="button" class="btn btn-outline-light">
+                วิธีเล่นสำหรับผู้เริ่มต้น
+              </button>
+            </div>
+          </div>
+
+          <!-- Custom Mystery & Math Illustration -->
+          <div class="home-illustration" aria-hidden="true">
+            <div class="mystery-vault">
+              <div class="orbit-ring orbit-1">
+                <span class="orbit-chip c1">÷ 3</span>
+              </div>
+              <div class="orbit-ring orbit-2">
+                <span class="orbit-chip c2">÷ 5</span>
+              </div>
+              <div class="orbit-ring orbit-3">
+                <span class="orbit-chip c3">÷ 7</span>
+              </div>
+              <svg class="vault-svg" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <lineargradient id="vaultGrad" x1="30" y1="20" x2="190" y2="200" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#38bdf8"></stop>
+                    <stop offset="50%" stop-color="#6366f1"></stop>
+                    <stop offset="100%" stop-color="#a855f7"></stop>
+                  </lineargradient>
+                  <lineargradient id="coreGrad" x1="65" y1="65" x2="155" y2="155" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#1e1b4b"></stop>
+                    <stop offset="100%" stop-color="#312e81"></stop>
+                  </lineargradient>
+                </defs>
+                <circle cx="110" cy="110" r="88" stroke="url(#vaultGrad)" stroke-width="2" stroke-dasharray="8 6" opacity="0.7"></circle>
+                <circle cx="110" cy="110" r="66" fill="url(#coreGrad)" stroke="url(#vaultGrad)" stroke-width="3"></circle>
+                <path d="M97 95c0-7.5 5.8-13 13.4-13 7.4 0 12.6 4.9 12.6 11.4 0 5.4-3.1 8.5-7.6 11.2-3.4 2-4.6 3.7-4.6 7.4v2.5" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"></path>
+                <circle cx="110.5" cy="133" r="4.2" fill="#e0f2fe"></circle>
+                <rect x="44" y="164" width="132" height="28" rx="14" fill="#0f172a" stroke="#60a5fa" stroke-opacity="0.55"></rect>
+                <text x="110" y="182" text-anchor="middle" fill="#bae6fd" font-family="Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">1 – 100 • M = 105</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: MISSION BRIEFING SCREEN -->
+      <section id="screen-briefing" class="game-screen glass-card is-active" aria-labelledby="briefing-title">
+        <div class="screen-top-row">
+          <div>
+            <span class="mission-badge">CASE FILE #CRT-105 • เตรียมพร้อมปฏิบัติภารกิจ</span>
+            <h2 id="briefing-title" class="screen-title">กติกาภารกิจค้นหาตัวเลขลับ</h2>
+            <p class="screen-lead">
+              ทำตาม 3 ขั้นตอนนี้ก่อนเริ่มส่งคำใบ้ เพื่อให้ระบบถอดรหัสคำตอบในใจของคุณได้อย่างแม่นยำ
+            </p>
+          </div>
+          <button id="btn-briefing-back" type="button" class="btn btn-ghost-dark btn-sm">
+            ← หน้าแรก
+          </button>
+        </div>
+
+        <div class="briefing-cards">
+          <div class="brief-card">
+            <div class="brief-step-num">01</div>
+            <div class="brief-icon" aria-hidden="true">🧠</div>
+            <h3>คิดเลขลับในใจ (1–100)</h3>
+            <p>เลือกจำนวนเต็มตั้งแต่ <strong>1 ถึง 100</strong> ไว้ในใจ 1 จำนวน (เช่น 28, 42 หรือ 99)</p>
+          </div>
+
+          <div class="brief-card is-secret-rule">
+            <div class="brief-step-num">02</div>
+            <div class="brief-icon" aria-hidden="true">🤫</div>
+            <h3>ห้ามกรอกตัวเลขที่คิด!</h3>
+            <p>เก็บตัวเลขนั้นเป็นความลับ <strong>ห้ามกรอกลงในระบบ</strong> ให้จำไว้ตรวจสอบตอนเฉลยเท่านั้น</p>
+          </div>
+
+          <div class="brief-card">
+            <div class="brief-step-num">03</div>
+            <div class="brief-icon" aria-hidden="true">🔍</div>
+            <h3>หา “เศษจากการหาร” 3 ค่า</h3>
+            <p>นำเลขในใจไปหารด้วย <strong>3, 5 และ 7</strong> แล้วจดเฉพาะ <strong>ค่าเศษ</strong> ที่เหลือไว้เป็นคำใบ้</p>
+          </div>
+        </div>
+
+        <div class="briefing-tip-box">
+          <div class="tip-badge">เคล็ดลับนักสืบ</div>
+          <p>
+            ระวังอย่าสลับ <strong>“ผลหาร”</strong> กับ <strong>“เศษ”</strong> — เช่น
+            <code>99 ÷ 3 = 33</code> ลงตัวพอดี ดังนั้นเศษคือ <strong>0</strong> (ไม่ใช่ 33) |
+            <code>28 ÷ 5 = 5</code> เหลือ <strong>เศษ 3</strong>
+          </p>
+        </div>
+
+        <div class="actions-bar">
+          <button id="btn-briefing-guide" type="button" class="btn btn-outline-light">
+            ดูตัวอย่างวิธีหาเศษ
+          </button>
+          <button id="btn-begin-mission" type="button" class="btn btn-primary-glow btn-lg">
+            <span>เริ่มภารกิจ</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: CLUE INPUT SCREEN -->
+      <section id="screen-input" class="game-screen glass-card" aria-labelledby="input-title" hidden="">
+        <div class="screen-top-row">
+          <div>
+            <span class="mission-badge">CLUE SCANNER • กรอกคำใบ้ทั้ง 3 ตัวหาร</span>
+            <h2 id="input-title" class="screen-title">ถอดรหัสจากเศษของการหาร</h2>
+            <p class="screen-lead">
+              เลือกหรือพิมพ์เศษจากการหารด้วย <strong>3</strong>, <strong>5</strong> และ <strong>7</strong> เพื่อส่งให้เครื่องถอดรหัส CRT
+            </p>
+          </div>
+          <div class="top-mini-actions">
+            <button id="btn-input-guide" type="button" class="btn btn-outline-light btn-sm">
+              💡 คำแนะนำ
+            </button>
+            <button id="btn-back-briefing" type="button" class="btn btn-ghost-dark btn-sm">
+              ← กติกา
+            </button>
+          </div>
+        </div>
+
+        <!-- Mission Progress Bar -->
+        <div class="mission-progress-wrap" aria-label="ความคืบหน้าของภารกิจ">
+          <div class="progress-meta">
+            <span id="progress-label">ความคืบหน้าของภารกิจ: เก็บคำใบ้แล้ว <strong>0 / 3</strong></span>
+            <span id="progress-percent" class="progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="mission-progress-bar" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Validation Alert Box -->
+        <div id="input-alert" class="alert-box" role="alert" hidden="">
+          <div class="alert-icon" aria-hidden="true">!</div>
+          <div class="alert-content">
+            <strong id="input-alert-title">ข้อมูลคำใบ้ไม่ถูกต้อง</strong>
+            <p id="input-alert-msg"></p>
+          </div>
+        </div>
+
+        <form id="crt-form" novalidate="">
+          <div class="clue-grid">
+            <!-- Clue 1: Divisor 3 -->
+            <div class="clue-card" data-divisor="3">
+              <div class="clue-card-top">
+                <span class="clue-number">คำใบ้ #1</span>
+                <span class="clue-status" id="status-3">รอคำใบ้</span>
+              </div>
+              <div class="divisor-display">
+                <span class="divisor-op">÷ 3</span>
+                <span class="divisor-range">เศษ 0, 1, 2</span>
+              </div>
+              <label for="rem-3" class="clue-label">เศษเมื่อหารด้วย 3 (r<sub>1</sub>)</label>
+              <input id="rem-3" name="rem3" type="number" inputmode="numeric" min="0" max="2" step="1" placeholder="0–2" class="clue-input" autocomplete="off" required="">
+              <div class="quick-chips" role="group" aria-label="เลือกเศษสำหรับตัวหาร 3">
+                <button type="button" class="chip" data-target="rem-3" data-val="0">0</button>
+                <button type="button" class="chip" data-target="rem-3" data-val="1">1</button>
+                <button type="button" class="chip" data-target="rem-3" data-val="2">2</button>
+              </div>
+              <p class="field-error" id="err-rem-3" aria-live="polite"></p>
+            </div>
+
+            <!-- Clue 2: Divisor 5 -->
+            <div class="clue-card" data-divisor="5">
+              <div class="clue-card-top">
+                <span class="clue-number">คำใบ้ #2</span>
+                <span class="clue-status" id="status-5">รอคำใบ้</span>
+              </div>
+              <div class="divisor-display">
+                <span class="divisor-op">÷ 5</span>
+                <span class="divisor-range">เศษ 0–4</span>
+              </div>
+              <label for="rem-5" class="clue-label">เศษเมื่อหารด้วย 5 (r<sub>2</sub>)</label>
+              <input id="rem-5" name="rem5" type="number" inputmode="numeric" min="0" max="4" step="1" placeholder="0–4" class="clue-input" autocomplete="off" required="">
+              <div class="quick-chips" role="group" aria-label="เลือกเศษสำหรับตัวหาร 5">
+                <button type="button" class="chip" data-target="rem-5" data-val="0">0</button>
+                <button type="button" class="chip" data-target="rem-5" data-val="1">1</button>
+                <button type="button" class="chip" data-target="rem-5" data-val="2">2</button>
+                <button type="button" class="chip" data-target="rem-5" data-val="3">3</button>
+                <button type="button" class="chip" data-target="rem-5" data-val="4">4</button>
+              </div>
+              <p class="field-error" id="err-rem-5" aria-live="polite"></p>
+            </div>
+
+            <!-- Clue 3: Divisor 7 -->
+            <div class="clue-card" data-divisor="7">
+              <div class="clue-card-top">
+                <span class="clue-number">คำใบ้ #3</span>
+                <span class="clue-status" id="status-7">รอคำใบ้</span>
+              </div>
+              <div class="divisor-display">
+                <span class="divisor-op">÷ 7</span>
+                <span class="divisor-range">เศษ 0–6</span>
+              </div>
+              <label for="rem-7" class="clue-label">เศษเมื่อหารด้วย 7 (r<sub>3</sub>)</label>
+              <input id="rem-7" name="rem7" type="number" inputmode="numeric" min="0" max="6" step="1" placeholder="0–6" class="clue-input" autocomplete="off" required="">
+              <div class="quick-chips" role="group" aria-label="เลือกเศษสำหรับตัวหาร 7">
+                <button type="button" class="chip" data-target="rem-7" data-val="0">0</button>
+                <button type="button" class="chip" data-target="rem-7" data-val="1">1</button>
+                <button type="button" class="chip" data-target="rem-7" data-val="2">2</button>
+                <button type="button" class="chip" data-target="rem-7" data-val="3">3</button>
+                <button type="button" class="chip" data-target="rem-7" data-val="4">4</button>
+                <button type="button" class="chip" data-target="rem-7" data-val="5">5</button>
+                <button type="button" class="chip" data-target="rem-7" data-val="6">6</button>
+              </div>
+              <p class="field-error" id="err-rem-7" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="helper-tip">
+            <strong>ตัวอย่างวิธีหาเศษ (ระวังสับสนกับ “ผลหาร”):</strong>
+            คิดเลข <strong>28</strong> → 28÷3 เศษ <strong>1</strong> | 28÷5 เศษ <strong>3</strong> | 28÷7 เศษ <strong>0</strong>
+            &nbsp;•&nbsp;
+            คิดเลข <strong>99</strong> → 99÷3=33 <strong>เศษ 0</strong> | 99÷5=19 <strong>เศษ 4</strong> | 99÷7=14 <strong>เศษ 1</strong>
+          </div>
+
+          <div class="actions-bar">
+            <button id="btn-reset-inputs" type="button" class="btn btn-outline-light">
+              ล้างคำใบ้
+            </button>
+            <button id="btn-calculate" type="submit" class="btn btn-primary-glow btn-lg">
+              <span>ยืนยันคำตอบ</span>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- SCREEN 4: RESULT SCREEN -->
+      <section id="screen-result" class="game-screen glass-card" aria-labelledby="result-title" hidden="">
+        <!-- Success Victory Panel -->
+        <div id="result-success-panel" class="victory-panel">
+          <div class="victory-badge">🎉 ภารกิจสำเร็จ! MYSTERY SOLVED</div>
+          <h2 id="result-title" class="victory-title">ขอแสดงความยินดี! ตัวเลขลับที่คุณคิดไว้คือ</h2>
+
+          <div class="reveal-stage">
+            <div class="reveal-ring"></div>
+            <div class="answer-orb">
+              <span id="guessed-number" class="answer-number">9</span>
+            </div>
+          </div>
+
+          <div id="reward-banner" class="reward-strip">
+            <span id="reward-points-text">+100 คะแนนนักสืบ</span>
+            <span id="reward-extra-text" class="reward-extra">• เลื่อนขั้นเป็น "นักสืบไขปริศนา"! • ปลดล็อกเหรียญ: 🥇 ภารกิจแรก</span>
+          </div>
+
+          <div id="verification-pills" class="verification-pills"><span class="verify-pill">9 ÷ 3 → <strong>เศษ 0</strong></span><span class="verify-pill">9 ÷ 5 → <strong>เศษ 4</strong></span><span class="verify-pill">9 ÷ 7 → <strong>เศษ 2</strong></span></div>
+        </div>
+
+        <!-- Out-of-range Warning Panel -->
+        <div id="result-warning-panel" class="warning-panel" hidden="">
+          <div class="warning-icon" aria-hidden="true">⚠️</div>
+          <h2 class="warning-title">ไม่มีคำตอบในช่วง 1–100</h2>
+          <p id="warning-message" class="warning-desc"></p>
+        </div>
+
+        <!-- Action Row on Result -->
+        <div class="result-actions-bar">
+          <button id="btn-toggle-crt" type="button" class="btn btn-crt-knowledge" aria-expanded="true" aria-controls="crt-knowledge-panel">
+            <span>📕 ซ่อนวิธีคำนวณ CRT</span>
+          </button>
+          <div class="result-nav-btns">
+            <button id="btn-recalculate" type="button" class="btn btn-outline-light">
+              คำนวณใหม่
+            </button>
+            <button id="btn-play-again" type="button" class="btn btn-primary-glow">
+              เล่นอีกครั้ง
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible CRT Math Knowledge Section -->
+        <div id="crt-knowledge-panel" class="crt-knowledge-panel">
+          <div class="knowledge-header">
+            <div>
+              <h3>เจาะลึกวิธีคำนวณทฤษฎีบทเศษเหลือของจีน (CRT)</h3>
+              <p>เรียนรู้เบื้องหลังการถอดรหัสจากเศษทั้ง 3 ค่าทีละขั้นตอน</p>
+            </div>
+            <span class="formula-chip">M = 3 × 5 × 7 = 105</span>
+          </div>
+
+          <div class="key-formulas-grid">
+            <div class="formula-card">
+              <span class="formula-label">ค่าโมดูลัสรวม (M)</span>
+              <div class="formula-math">M = 3 × 5 × 7 = 105</div>
+            </div>
+            <div class="formula-card">
+              <span class="formula-label">สูตร CRT สำหรับตัวหาร 3, 5, 7</span>
+              <div class="formula-math">x = (70r<sub>1</sub> + 21r<sub>2</sub> + 15r<sub>3</sub>) mod 105</div>
+            </div>
+            <div class="formula-card is-highlight">
+              <span class="formula-label">แทนค่าจริงจากคำใบ้ของคุณ</span>
+              <div class="formula-math" id="live-substitution-formula">x = (70(0) + 21(4) + 15(2)) mod 105 = 114 mod 105 = 9</div>
+            </div>
+          </div>
+
+          <div id="math-steps-list" class="math-steps-list"><div class="math-step"><div class="step-idx">1</div><div class="step-body"><h4 class="step-title">กำหนดระบบสมการสมภาคจากเศษคำใบ้</h4><p class="step-detail">นำเศษจากการหารด้วย 3, 5 และ 7 มาเขียนเป็นระบบสมการสมภาค:</p><div class="formula-box">x ≡ 0 (mod 3)   [r1 = 0]
+x ≡ 4 (mod 5)   [r2 = 4]
+x ≡ 2 (mod 7)   [r3 = 2]</div></div></div><div class="math-step"><div class="step-idx">2</div><div class="step-body"><h4 class="step-title">ตรวจสอบความเป็นจำนวนเฉพาะสัมพัทธ์กันเป็นคู่</h4><p class="step-detail">ตัวหารทั้ง 3 ตัวต้องมี ห.ร.ม. ทุกคู่เท่ากับ 1 เพื่อให้มีคำตอบเดียวในมอดุโล 105:</p><div class="formula-box">gcd(3, 5) = 1, gcd(3, 7) = 1, gcd(5, 7) = 1  ✓ ผ่านเงื่อนไข</div></div></div><div class="math-step"><div class="step-idx">3</div><div class="step-body"><h4 class="step-title">คำนวณค่า M = 3 × 5 × 7 = 105 และค่า Mᵢ</h4><p class="step-detail">หาค่าโมดูลัสรวม M และตัวคูณย่อย Mᵢ = M ÷ mᵢ ของแต่ละตัวหาร:</p><div class="formula-box">M = 3 × 5 × 7 = 105
+M1 = 105 ÷ 3 = 35
+M2 = 105 ÷ 5 = 21
+M3 = 105 ÷ 7 = 15</div></div></div><div class="math-step"><div class="step-idx">4</div><div class="step-body"><h4 class="step-title">หาอินเวอร์สการคูณมอดุโล (yᵢ) ที่ทำให้ Mᵢ · yᵢ ≡ 1 (mod mᵢ)</h4><p class="step-detail">คำนวณค่า yᵢ ประจำแต่ละตัวหารเพื่อใช้ในสูตร CRT:</p><div class="formula-box">35 · y1 ≡ 1 (mod 3)  ⇒  2 · y1 ≡ 1 (mod 3)  ⇒  y1 = 2
+21 · y2 ≡ 1 (mod 5)  ⇒  1 · y2 ≡ 1 (mod 5)  ⇒  y2 = 1
+15 · y3 ≡ 1 (mod 7)  ⇒  1 · y3 ≡ 1 (mod 7)  ⇒  y3 = 1</div></div></div><div class="math-step"><div class="step-idx">5</div><div class="step-body"><h4 class="step-title">แทนค่าในสูตร x = (70r₁ + 21r₂ + 15r₃) mod 105</h4><p class="step-detail">คูณค่าเศษแต่ละตัวด้วย Mᵢyᵢ (70, 21, 15) แล้วนำมารวมกัน:</p><div class="formula-box">S = 70(0) + 21(4) + 15(2)
+S = 0 + 84 + 30 = 114</div></div></div><div class="math-step"><div class="step-idx">6</div><div class="step-body"><h4 class="step-title">หาเศษจากการหารด้วย M = 105</h4><p class="step-detail">นำผลรวมมาหารเอาเศษด้วย 105 เพื่อหาคำตอบที่แท้จริง:</p><div class="formula-box">114 = (1 × 105) + 9  ⇒  x = 114 mod 105 = 9</div></div></div><div class="math-step is-success-step"><div class="step-idx">7</div><div class="step-body"><h4 class="step-title">ตรวจสอบช่วงคำตอบ (1–100) และการหารย้อนกลับ</h4><p class="step-detail">คำตอบ 9 อยู่ในช่วง 1–100 และเมื่อลองหารย้อนกลับได้เศษตรงกับคำใบ้ครบทุกตัว:</p><div class="formula-box">1 ≤ 9 ≤ 100 ✓
+9 ÷ 3 เหลือเศษ 0 | 9 ÷ 5 เหลือเศษ 4 | 9 ÷ 7 เหลือเศษ 2</div></div></div></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Smart Number Guessing Game • Number Mystery Challenge (CRT ช่วง 1–100)</p>
+    </footer>
+  </div>
+
+  <!-- MODAL: BEGINNER GUIDE -->
+  <div id="modal-guide" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title" hidden="">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="guide-modal-title">คู่มือผู้เล่นใหม่ — วิธีเล่นและหาเศษ</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-guide" aria-label="ปิดหน้าต่าง">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="guide-block">
+          <h4>1. กติกาหลัก</h4>
+          <p>คิดเลขจำนวนเต็มไว้ในใจ <strong>1–100</strong> โดยไม่ต้องบอกระบบ จากนั้นกรอกเฉพาะ <strong>เศษจากการหาร</strong> ด้วย 3, 5 และ 7</p>
+        </div>
+        <div class="guide-block">
+          <h4>2. เศษ (Remainder) ต่างจาก ผลหาร (Quotient) อย่างไร?</h4>
+          <p>
+            • เศษต้อง <strong>น้อยกว่าตัวหารเสมอ</strong> (หารด้วย 3 เศษเป็นได้แค่ 0, 1, 2)<br>
+            • ตัวอย่างเลข <strong>28</strong>: <code>28 ÷ 3 = 9</code> <strong>เศษ 1</strong> | <code>28 ÷ 5 = 5</code> <strong>เศษ 3</strong> | <code>28 ÷ 7 = 4</code> <strong>เศษ 0</strong><br>
+            • ตัวอย่างเลข <strong>99</strong>: <code>99 ÷ 3 = 33</code> <strong>เศษ 0</strong> (หารลงตัว) | <code>99 ÷ 5 = 19</code> <strong>เศษ 4</strong> | <code>99 ÷ 7 = 14</code> <strong>เศษ 1</strong>
+          </p>
+        </div>
+        <div class="guide-block">
+          <h4>3. คะแนนและระดับนักสืบ</h4>
+          <p>ทุกภารกิจที่ทายตัวเลขในช่วง 1–100 สำเร็จจะได้รับ <strong>+100 คะแนน</strong> สะสมเพื่อเลื่อนระดับนักสืบและปลดล็อกเหรียญรางวัล!</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary-glow" data-close-modal="modal-guide">เข้าใจแล้ว ลุยต่อ!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DETECTIVE RANKS & MEDALS -->
+  <div id="modal-badges" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="badges-modal-title" hidden="">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="badges-modal-title">ทำเนียบนักสืบและเหรียญรางวัล</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-badges" aria-label="ปิดหน้าต่าง">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="rank-summary-box">
+          <div class="rank-summary-icon" id="modal-rank-icon">🔍</div>
+          <div>
+            <div class="rank-summary-title" id="modal-rank-name">นักสืบไขปริศนา</div>
+            <div class="rank-summary-sub" id="modal-rank-next">ทำภารกิจสำเร็จอีก 2 ครั้งเพื่อเลื่อนเป็น "นักถอดรหัส CRT"</div>
+          </div>
+        </div>
+        <h4 class="badges-heading">เหรียญรางวัลความสำเร็จ</h4>
+        <div id="badges-grid" class="badges-grid"><div class="badge-item is-unlocked"><div class="badge-medal">🥇</div><div><div class="badge-name">ภารกิจแรก</div><div class="badge-desc">ไขปริศนาสำเร็จครั้งแรก</div></div></div><div class="badge-item"><div class="badge-medal">🔒</div><div><div class="badge-name">นักสืบสามสมัย</div><div class="badge-desc">ทำภารกิจสำเร็จครบ 3 ครั้ง</div></div></div><div class="badge-item"><div class="badge-medal">🔒</div><div><div class="badge-name">ผู้เชี่ยวชาญ CRT</div><div class="badge-desc">สะสมคะแนนครบ 500 คะแนน</div></div></div><div class="badge-item"><div class="badge-medal">🔒</div><div><div class="badge-name">ปรมาจารย์ 1–100</div><div class="badge-desc">ทำภารกิจสำเร็จครบ 10 ครั้ง</div></div></div></div>
+      </div>
+      <div class="modal-footer space-between">
+        <button id="btn-reset-progress" type="button" class="btn btn-ghost-dark btn-sm">รีเซ็ตสถิติ</button>
+        <button type="button" class="btn btn-primary-glow" data-close-modal="modal-badges">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./Smart Number Guessing Game — Number Mystery Challenge_files/script.js.download"></script>
+
+
+</body></html>
